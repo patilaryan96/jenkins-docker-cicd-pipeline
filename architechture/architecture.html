@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CI/CD Pipeline Dashboard: NodeJS-CICD</title>
+<style>
+:root{--bg:#080e1c;--p:#0f1830;--p2:#131f3b;--bd:#1f2e50;--tx:#e6edf7;--mu:#8497b8;--bl:#3b82f6;--cy:#22d3ee;--gr:#22c55e;--gy:#4b5b78;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#13244a 0,transparent 60%),var(--bg);color:var(--tx);font:14px/1.45 var(--sans);padding:16px 24px;max-width:1600px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:25px;font-weight:700;letter-spacing:-.4px}
+header p{color:var(--mu);margin-top:2px}
+.chips{display:flex;gap:10px;align-items:center}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--p);font-weight:600;font-size:13px}
+.chip.running{color:var(--bl);border-color:var(--bl)}.chip.paused,.chip.gate{color:#fbbf24;border-color:#fbbf24}.chip.done{color:var(--gr);border-color:var(--gr)}
+.live{color:var(--gr);border-color:var(--gr);background:#0b2a1b;animation:pu 1.6s infinite}.hide{display:none}
+.panel{background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:13px;font-weight:600;color:var(--mu);margin-bottom:10px}
+.bands,.trk{display:grid;gap:22px}.bands{grid-template-columns:calc((100% - 88px)*.8 + 66px) 1fr;margin-bottom:6px}.trk{grid-template-columns:repeat(5,1fr)}
+.band{font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px 6px 0 0;border-bottom:2px solid}
+.band.ci{color:#60a5fa;border-color:var(--bl);background:#3b82f61a}.band.cd{color:var(--cy);border-color:var(--cy);background:#22d3ee1a}
+.st{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--p2);position:relative;transition:.3s}
+.st:not(:last-child)::after{content:"\203A";position:absolute;right:-17px;top:50%;transform:translateY(-54%);font-size:28px;color:var(--gy)}.st.done:not(:last-child)::after{color:var(--gr)}.st b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gy);font-size:13px;flex:none}
+.st h3{font-size:14px}.st small{color:var(--mu)}
+.st.active{border-color:var(--bl);box-shadow:0 0 18px #3b82f655}.st.active b{background:var(--bl)}.st.active small{color:#60a5fa}
+.st.done{border-color:#1b6b3d}.st.done b{background:var(--gr)}.st.done small{color:var(--gr)}
+.bar{height:6px;background:var(--bd);border-radius:4px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--cy),var(--gr));transition:width .6s}
+svg{width:100%;height:auto;display:block}#svg{max-height:54vh;margin:auto}
+.hostbox{fill:#0c1530;stroke:#2c4a86;stroke-dasharray:6 6}
+.node .box{fill:var(--p2);stroke:var(--gy);stroke-width:1.6;transition:.4s}
+.node .ic{stroke:#7d8fb0;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:.4s}
+.node .t{fill:var(--tx);font:600 13px var(--sans);text-anchor:middle}.node .s{fill:var(--mu);font:10.5px var(--sans);text-anchor:middle}.node .c{font:600 10.5px var(--sans);text-anchor:middle}
+.node.active .box{stroke:var(--bl);filter:drop-shadow(0 0 10px #3b82f6aa);animation:pu 1.4s infinite}.node.active .ic{stroke:#60a5fa;fill:#60a5fa}
+.node.done .box{stroke:var(--gr)}.node.done .ic{stroke:var(--gr);fill:var(--gr)}
+.ic.gh{fill:#7d8fb0;stroke:none}.node.active .ic.gh{fill:#60a5fa}.node.done .ic.gh{fill:var(--gr)}
+.ic *{fill:none}.ic.gh path{fill:inherit}
+.cn{fill:none;stroke:var(--gy);stroke-width:2.2;marker-end:url(#ag)}
+.cn.on{stroke:var(--bl);stroke-dasharray:7 7;animation:fl .7s linear infinite;marker-end:url(#ab)}
+.cn.done{stroke:var(--gr);marker-end:url(#ak)}
+.cl{fill:var(--mu);font:10.5px var(--mono)}.lbl{fill:var(--mu);font:11px var(--sans)}.hl{fill:#9fb4da;font:600 13px var(--sans)}.cm{fill:#9fb4da;font:10.5px var(--mono);text-anchor:middle}#n-jenkins .box{fill:#10224a;stroke-width:2.6;filter:drop-shadow(0 0 16px #3b82f644)}#n-jenkins.active .box{filter:drop-shadow(0 0 22px #3b82f6cc)}#n-jenkins .t{font-size:17px}#n-jenkins .s{font-size:11.5px}
+.pill{fill:#0e1a38;stroke:var(--bd)}.pt{fill:var(--mu);font:10.5px var(--sans)}
+#cred.act .pill{stroke:var(--cy)}#cred.act .pt{fill:var(--cy)}
+#old{opacity:0;transition:opacity .7s}#old.show{opacity:1}#old.stop .pill{stroke:#f87171}#old.stop .pt{fill:#f87171}#old.gone{opacity:0}
+#resp,#livebadge{opacity:0;transition:opacity .6s}#resp.show,#livebadge.show{opacity:1}
+#livebadge.show rect{animation:pu 1.6s infinite}
+.pk text{font-family:var(--mono)}
+.grid{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:16px}.grid .panel{margin:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:600 13px var(--sans);color:var(--tx);background:var(--p2);border:1px solid var(--bd);border-radius:9px;padding:10px;cursor:pointer;transition:.2s}
+button:hover:not(:disabled){border-color:var(--bl)}button:focus-visible{outline:2px solid var(--cy)}button:disabled{opacity:.4;cursor:not-allowed}
+#bStart{grid-column:1/3;font-size:16px;padding:14px;background:linear-gradient(135deg,#2563eb,#0891b2);border:0;box-shadow:0 6px 22px #2563eb55}
+.m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.m div{background:var(--p2);border-radius:9px;padding:8px 10px}.m small{color:var(--mu);display:block;font-size:11px}.m b{font:600 15px var(--mono)}
+#ok{margin-top:12px;padding:10px 12px;border-radius:9px;background:#0b2a1b;border:1px solid var(--gr);color:#86efac}
+#log{height:290px;overflow:auto;font:12px/1.55 var(--mono);background:#070c1a;border-radius:9px;padding:8px;color:#b6c4de}#log div{display:grid;grid-template-columns:42px 54px 14px 1fr;gap:8px;padding:2px 6px;border-radius:5px}#log em{color:#5f7399;font-style:normal;font-size:11px}#log u{text-decoration:none;color:#4f6286;text-align:center}#log span{word-break:break-word}#log .cmd{color:#7dd3fc}#log .cmd u{color:var(--cy)}
+#log i{color:#4f6286;font-style:normal}#log .h{background:#3b82f620;color:#7db3ff;font-weight:600;margin-top:8px}#log .h u{color:var(--bl)}#log .ok{color:#86efac}#log .ok u{color:var(--gr)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:9px 12px}dt{color:var(--mu)}dd{font:12.5px var(--mono);word-break:break-all}
+.lg{display:flex;flex-wrap:wrap;gap:18px 26px;color:var(--mu);font-size:12.5px}.lg span{display:flex;align-items:center;gap:8px}.sw{width:14px;height:14px;border-radius:4px;border:2px solid}
+footer{text-align:center;color:#5c6f94;font-size:12px;margin:18px 0 4px}
+@keyframes fl{to{stroke-dashoffset:-14}}@keyframes pu{50%{opacity:.72}}
+.paused *{animation-play-state:paused!important}
+@media(max-width:1000px){.grid,.trk{grid-template-columns:1fr}.bands{display:none}.st::after{display:none!important}body{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div><h1>End-to-End CI/CD Pipeline for a Node.js Application</h1>
+<p>GitHub, Jenkins, Docker Hub and Docker Engine on a local Ubuntu machine. Jenkins job: NodeJS-CICD</p></div>
+<div class="chips"><span id="live" class="chip live hide">Application Live</span><span id="st" class="chip">Idle</span></div></header>
+
+<section class="panel"><h2>Jenkins pipeline: NodeJS-CICD</h2><div class="bands"><div class="band ci">CI: build and publish the image</div><div class="band cd">CD: deploy</div></div>
+<div class="trk" id="trk"></div><div class="bar"><i id="bar"></i></div></section>
+
+<section class="panel"><h2>Architecture</h2>
+<svg id="svg" viewBox="0 0 1200 460" role="img" aria-label="CI/CD architecture diagram"></svg></section>
+
+<div class="grid">
+<section class="panel"><h2>Pipeline controls</h2>
+<div class="btns"><button id="bStart">Start Pipeline</button><button id="bPause">Pause</button><button id="bResume">Resume</button><button id="bStep">Step-by-Step</button><button id="bReset">Reset</button></div>
+<div class="m"><div><small>Build</small><b id="bn">#24</b></div><div><small>Elapsed</small><b id="el">00:00</b></div><div><small>Stage</small><b id="sg">0/5</b></div></div>
+<div id="ok" class="hide"></div></section>
+<section class="panel"><h2>Stage execution log (sample output)</h2><div id="log" aria-live="polite"></div></section>
+<section class="panel"><h2>Deployment information</h2><dl>
+<dt>Jenkins job</dt><dd>NodeJS-CICD</dd><dt>Repository</dt><dd>patilaryan96/DevopsProject1 (main)</dd>
+<dt>Trigger</dt><dd>Manual, Jenkins Build Now</dd><dt>Docker image</dt><dd>patilaryan96/nodejs-cicd:latest</dd>
+<dt>Container</dt><dd>nodejs-app</dd><dt>Port mapping</dt><dd>3000:3000</dd>
+<dt>Application URL</dt><dd>http://localhost:3000</dd><dt>Response</dt><dd>DevOps CI/CD Project Working</dd></dl></section>
+</div>
+
+<section class="panel" style="margin-top:16px"><h2>Legend</h2><div class="lg">
+<span><i class="sw" style="border-color:var(--bl);background:#3b82f633"></i>CI stage (Checkout, Build, Login, Push)</span>
+<span><i class="sw" style="border-color:var(--cy);background:#22d3ee33"></i>CD stage (Deploy Container)</span>
+<span><i class="sw" style="border-style:dashed;border-color:#7d8fb0"></i>Docker Hub: external registry</span>
+<span><i class="sw" style="border-style:dashed;border-color:#2c4a86"></i>Local Ubuntu host (Jenkins, Docker Engine, container)</span>
+<span><i class="sw" style="background:var(--gr);border-color:var(--gr)"></i>Success</span><span><i class="sw" style="background:var(--bl);border-color:var(--bl)"></i>Active</span><span><i class="sw" style="background:var(--gy);border-color:var(--gy)"></i>Pending</span></div></section>
+<footer>Built as a hands-on DevOps learning project.</footer>
+
+<script>
+const HAS_JENKINSFILE=true; // set false to hide Jenkinsfile from the repo list
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const ST=['Checkout','Build Docker Image','Docker Login','Push Image','Deploy Container'];
+const S={mode:'idle',paused:false,step:false,vt:0,t:[],a:[],build:24,gate:null};
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const IC={dev:'<rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M2 19h20"/>',
+gh:'<path transform="scale(1.5)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>',
+jenkins:'<circle cx="12" cy="9" r="5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/><path d="M9.5 9h.01M14.5 9h.01M10 11.5q2 1.5 4 0"/>',
+hub:'<path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z"/><path d="M10 14h4"/>',
+engine:'<path d="M2 12h17c1 0 2-.5 2.5-1.5M5 12v-2h2v2M8 12v-2h2v2M11 12v-2h2v2M8 10V8h2v2M2 12c0 5 4 8 9 8s8-3 9-8"/>',
+cont:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+web:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6 6.5h.01M9 6.5h.01"/>'};
+const NODES=[['dev',10,215,90,110,'dev','Developer','push code','',''],
+['gh',160,215,110,110,'gh','GitHub','DevopsProject1','Source',''],
+['jenkins',340,200,170,140,'jenkins','Jenkins','job NodeJS-CICD','CI and deployment','#60a5fa'],
+['engine',600,215,130,110,'engine','Docker Engine','builds, pulls, runs','CD','#22d3ee'],
+['cont',820,215,130,110,'cont','Docker Container','nodejs-app','CD','#22d3ee'],
+['hub',515,14,300,108,'hub','Docker Hub','patilaryan96/nodejs-cicd:latest','Registry (external)','#9fb4da'],
+['browser',1040,215,150,110,'web','Browser','localhost:3000','','']];
+const CN=[['c1','M100,270H160',130,258,'git push'],['c2','M270,270H340',305,258,'checkout'],['c3','M425,200V68H515',434,58,'docker push','start'],
+['c4','M665,122V215',674,146,'docker pull','start'],['c5','M510,270H600',555,258,'docker CLI'],['c6','M730,270H820',775,258,'run :3000'],['c7','M950,270H1040',995,258,'HTTP :3000']];
+const mk=(c,d)=>`<marker id="${c.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c.f}"/></marker>`;
+function build(){
+ let h='<defs>'+[{id:'ag',f:'#4b5b78'},{id:'ab',f:'#3b82f6'},{id:'ak',f:'#22c55e'}].map(mk).join('')+'</defs>';
+ h+='<rect class="hostbox" x="310" y="160" width="660" height="290" rx="16"/><text class="hl" x="950" y="184" style="text-anchor:end">Local Ubuntu machine</text><text class="lbl" x="950" y="201" style="text-anchor:end">Jenkins and Docker Engine share this host</text>';
+  h+=CN.map(c=>`<path class="cn" id="${c[0]}" d="${c[1]}"/><text class="cm" x="${c[2]}" y="${c[3]}" style="text-anchor:${c[5]||'middle'}">${c[4]}</text>`).join('');
+ h+=NODES.map(([id,x,y,w,hh,ic,t,s,ch,col])=>{const b=id==='jenkins',sc=b?1.6:1.15,cx=x+w/2;return `<g class="node pending" id="n-${id}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${b?16:12}"/><g class="ic ${ic==='gh'?'gh':''}" transform="translate(${cx-12*sc},${y+(b?16:12)}) scale(${sc})">${IC[ic]}</g><text class="t" x="${cx}" y="${y+(b?84:63)}">${t}</text><text class="s" x="${cx}" y="${y+(b?104:80)}">${s}</text>${ch?`<text class="c" x="${cx}" y="${y+(b?124:98)}" fill="${col||'#9fb4da'}">${ch}</text>`:''}</g>`}).join('');
+ const files=['app.js','package.json','Dockerfile'].concat(HAS_JENKINSFILE?['Jenkinsfile']:[]);
+ h+=`<g><rect class="pill" x="140" y="345" width="150" height="${28+files.length*15}" rx="8"/><text class="pt" x="152" y="363" fill="#9fb4da">main branch contains</text>${files.map((f,i)=>`<text class="cl" x="152" y="${381+i*15}">${f}</text>`).join('')}</g>`;
+ h+='<g id="cred"><rect class="pill" x="340" y="362" width="200" height="24" rx="12"/><text class="pt" x="352" y="378">Credentials stored in Jenkins</text></g>';
+ h+='<g><rect class="pill" x="340" y="394" width="200" height="24" rx="12"/><text class="pt" x="352" y="410">Trigger: manual Build Now</text></g>';
+ h+='<g id="old"><rect class="pill" x="820" y="362" width="130" height="44" rx="8"/><text class="pt" x="830" y="380">Previous nodejs-app</text><text class="pt" id="oldt" x="830" y="396">running</text></g>';
+ h+='<g id="resp"><rect class="pill" x="1040" y="345" width="150" height="46" rx="8" style="stroke:#22c55e"/><text class="cl" x="1052" y="364" fill="#e6edf7">DevOps CI/CD</text><text class="cl" x="1052" y="380" fill="#e6edf7">Project Working</text></g>';
+ h+='<g id="livebadge"><rect x="1040" y="402" width="150" height="26" rx="13" fill="#0b2a1b" stroke="#22c55e"/><circle cx="1058" cy="415" r="4" fill="#22c55e"/><text x="1070" y="419" fill="#86efac" font-size="12" font-weight="600">Application Live</text></g><g id="pk"></g>';
+ $('#svg').innerHTML=h;
+ $('#trk').innerHTML=ST.map((n,i)=>`<div class="st" id="s${i}"><b>${i+1}</b><div><h3>${n}</h3><small>Pending</small></div></div>`).join('');
+}
+const N=(id,s)=>$('#n-'+id).setAttribute('class','node '+s);
+const C=(id,s)=>$('#'+id).setAttribute('class','cn '+s);
+const T=(i,s,txt)=>{const e=$('#s'+i);e.className='st '+s;e.querySelector('small').textContent=txt||{pending:'Pending',active:'Running',done:'Success'}[s]};
+const L=(t,c='')=>{const d=document.createElement('div'),cmd=t[0]==='$';d.className=c||(cmd?'cmd':'');
+ d.innerHTML=`<i>${fmt(S.vt)}</i><em>${['Checkout','Build','Login','Push','Deploy'][S.next-1]||'Jenkins'}</em><u>${c==='h'?'▶':c==='ok'?'✓':cmd?'$':'•'}</u>`;
+ const p=document.createElement('span');p.textContent=cmd?t.slice(1).trim():t;d.append(p);$('#log').appendChild(d);$('#log').scrollTop=1e9};
+const W=ms=>new Promise(r=>S.t.push([S.vt+ms,r]));
+const P=(id,d,label,col='#38bdf8')=>new Promise(r=>{const p=document.getElementById(id),g=document.createElementNS(NS,'g');
+ g.setAttribute('class','pk');g.innerHTML=`<rect x="-7" y="-7" width="14" height="14" rx="4" fill="${col}"/><text y="-13" text-anchor="middle" font-size="10.5" fill="${col}">${label}</text>`;
+ $('#pk').appendChild(g);S.a.push({p,l:p.getTotalLength(),d,s:S.vt,g,r})});
+setInterval(()=>{if(S.mode!=='running'||S.paused)return;S.vt+=25;$('#el').textContent=fmt(S.vt);
+ S.a=S.a.filter(a=>{const q=Math.min(1,(S.vt-a.s)/a.d),pt=a.p.getPointAtLength(q*a.l);a.g.setAttribute('transform',`translate(${pt.x},${pt.y})`);if(q>=1){a.g.remove();a.r();return false}return true});
+ const due=S.t.filter(x=>x[0]<=S.vt);S.t=S.t.filter(x=>x[0]>S.vt);due.forEach(x=>x[1]())},25);
+
+const stages=[
+async()=>{L('[Pipeline] { (Checkout)','h');L('Started manually via Build Now (no webhook configured)');N('dev','active');await W(700);
+ L('Latest commit is on GitHub: DevopsProject1, branch main');C('c1','on');await P('c1',1500,'git push');C('c1','done');N('dev','done');N('gh','active');await W(400);
+ L('Running on Jenkins in /var/lib/jenkins/workspace/NodeJS-CICD');L('$ git fetch --tags --progress https://github.com/patilaryan96/DevopsProject1.git');
+ C('c2','on');N('jenkins','active');await P('c2',1700,'checkout main');C('c2','done');N('gh','done');
+ L('Checking out revision 7c3e9a1 (refs/remotes/origin/main)');L('Workspace files: app.js, package.json, Dockerfile'+(HAS_JENKINSFILE?', Jenkinsfile':''));await W(600)},
+async()=>{L('[Pipeline] { (Build Docker Image)','h');L('$ docker build -t patilaryan96/nodejs-cicd:latest .');C('c5','on');N('engine','active');
+ const p=P('c5',1600,'build context');let i=0;
+ for(const s of ['FROM node:18-alpine','WORKDIR /app','COPY package*.json ./','RUN npm install','COPY . .','EXPOSE 3000','CMD ["node", "app.js"]']){L(`Step ${++i}/7 : ${s}`);await W(480)}
+ await p;L('Successfully built 4b1d7e90c2aa');L('Successfully tagged patilaryan96/nodejs-cicd:latest','ok');C('c5','done');await W(400)},
+async()=>{L('[Pipeline] { (Docker Login)','h');$('#cred').classList.add('act');L('Reading Jenkins credentials (values masked as ****)');await W(800);
+ L('$ docker login -u patilaryan96 --password-stdin');N('hub','active');C('c3','on');await P('c3',1500,'auth','#22d3ee');C('c3','');
+ L('Login Succeeded','ok');$('#cred').classList.remove('act');await W(500)},
+async()=>{L('[Pipeline] { (Push Image)','h');L('$ docker push patilaryan96/nodejs-cicd:latest');L('The push refers to repository [docker.io/patilaryan96/nodejs-cicd]');
+ C('c3','on');const p=P('c3',2600,'image push');
+ for(const l of ['5f70bf18a086: Pushed','a3c1f2d9e4b7: Pushed','c8e2907b11dd: Pushed','e19c4a7f03b2: Pushed']){await W(480);L(l)}
+ await p;L('latest: digest: sha256:9f2c...e41a size: 1786','ok');C('c3','done');N('hub','done');await W(400)},
+async()=>{L('[Pipeline] { (Deploy Container)','h');L('$ docker pull patilaryan96/nodejs-cicd:latest');N('engine','active');C('c4','on');
+ await P('c4',2200,'image pull','#22d3ee');L('Status: Downloaded newer image for patilaryan96/nodejs-cicd:latest','ok');C('c4','done');
+ C('c5','on');L('Replacing the previous container, if one exists');$('#old').classList.add('show');await W(800);
+ L('Found existing container: nodejs-app');L('$ docker stop nodejs-app || true');$('#oldt').textContent='stopping';$('#old').classList.add('stop');await W(1000);
+ L('$ docker rm nodejs-app || true');$('#oldt').textContent='removed';await W(700);$('#old').classList.add('gone');await W(500);
+ L('$ docker run -d --name nodejs-app -p 3000:3000 patilaryan96/nodejs-cicd:latest');C('c6','on');N('cont','active');
+ await P('c6',1500,'docker run');L('9be4c1d7a2f0 (new container started)');await W(500);L('Server is listening on port 3000','ok');
+ C('c6','done');C('c5','done');N('cont','done');N('engine','done');await W(400);
+ L('$ curl http://localhost:3000');C('c7','on');N('browser','active');await P('c7',1500,'HTTP :3000','#22c55e');C('c7','done');N('browser','done');
+ $('#resp').classList.add('show');L('Response: DevOps CI/CD Project Working','ok');N('jenkins','done');await W(500);L('Finished: SUCCESS','ok')}];
+
+function UI(){const m=S.mode,r=S.paused&&m==='running';
+ const lab={idle:'Idle',running:r?'Paused':'Running',gate:'Waiting for next step',done:'Success'};
+ $('#st').textContent='CI/CD status: '+(S.paused?'Paused':lab[m]);$('#st').className='chip '+(S.paused?'paused':m==='gate'?'gate':m);
+ $('#bStart').disabled=!(m==='idle'||m==='gate'||m==='done');$('#bStart').textContent=m==='gate'?'Run Remaining Stages':m==='done'?'Run Again':'Start Pipeline';
+ $('#bPause').disabled=!(m==='running'&&!S.paused);$('#bResume').disabled=!(m==='running'&&S.paused);
+ $('#bStep').disabled=!(m==='idle'||m==='gate');$('#bStep').textContent=m==='gate'?'Next Stage':'Step-by-Step';$('#bReset').disabled=m==='idle';
+ document.body.classList.toggle('paused',S.paused);$('#bn').textContent='#'+S.build;
+ const d=document.querySelectorAll('.st.done').length;$('#sg').textContent=d+'/5';$('#bar').style.width=d*20+'%'}
+async function run(){S.mode='running';UI();const g=S.gen;
+ for(let i=S.next;i<5;i++){S.next=i+1;T(i,'active');const t0=S.vt;await stages[i]();const du=((S.vt-t0)/1000).toFixed(1)+'s';T(i,'done','Success, '+du);L('Stage "'+ST[i]+'" completed in '+du,'ok');UI();
+  if(i<4&&S.step){S.mode='gate';UI();await new Promise(r=>S.gate=r);S.mode='running';UI()}}
+ S.mode='done';$('#live').classList.remove('hide');$('#livebadge').classList.add('show');
+ $('#ok').classList.remove('hide');$('#ok').textContent='Pipeline succeeded in '+fmt(S.vt)+'. Application live at http://localhost:3000';UI()}
+function reset(){const was=S.mode==='done';S.t=[];S.a=[];S.gate=null;S.vt=0;S.next=0;S.paused=false;S.mode='idle';S.step=false;if(was)S.build++;
+ $('#log').innerHTML='';$('#el').textContent='00:00';build();$('#ok').classList.add('hide');$('#live').classList.add('hide');UI()}
+const go=()=>{if(S.mode==='done')reset();if(S.mode==='gate'){S.step=false;S.gate()}else run()};
+$('#bStart').onclick=go;
+$('#bStep').onclick=()=>{if(S.mode==='gate')S.gate();else{S.step=true;run()}};
+$('#bPause').onclick=()=>{S.paused=true;UI()};$('#bResume').onclick=()=>{S.paused=false;UI()};$('#bReset').onclick=reset;
+reset();
+</script></body></html>
