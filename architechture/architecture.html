@@ -77,7 +77,7 @@ footer{text-align:center;color:#5c6f94;font-size:12px;margin:18px 0 4px}
 <div id="ok" class="hide"></div></section>
 <section class="panel"><h2>Stage execution log (sample output)</h2><div id="log" aria-live="polite"></div></section>
 <section class="panel"><h2>Deployment information</h2><dl>
-<dt>Jenkins job</dt><dd>NodeJS-CICD</dd><dt>Repository</dt><dd>patilaryan96/DevopsProject1 (main)</dd>
+<dt>Jenkins job</dt><dd>NodeJS-CICD</dd><dt>Repository</dt><dd>patilaryan96/jenkins-docker-cicd-pipeline (main)</dd>
 <dt>Trigger</dt><dd>Manual, Jenkins Build Now</dd><dt>Docker image</dt><dd>patilaryan96/nodejs-cicd:latest</dd>
 <dt>Container</dt><dd>nodejs-app</dd><dt>Port mapping</dt><dd>3000:3000</dd>
 <dt>Application URL</dt><dd>http://localhost:3000</dd><dt>Response</dt><dd>DevOps CI/CD Project Working</dd></dl></section>
@@ -105,7 +105,7 @@ engine:'<path d="M2 12h17c1 0 2-.5 2.5-1.5M5 12v-2h2v2M8 12v-2h2v2M11 12v-2h2v2M
 cont:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
 web:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6 6.5h.01M9 6.5h.01"/>'};
 const NODES=[['dev',10,215,90,110,'dev','Developer','push code','',''],
-['gh',160,215,110,110,'gh','GitHub','DevopsProject1','Source',''],
+['gh',160,215,110,110,'gh','GitHub','jenkins-docker-|cicd-pipeline','Source',''],
 ['jenkins',340,200,170,140,'jenkins','Jenkins','job NodeJS-CICD','CI and deployment','#60a5fa'],
 ['engine',600,215,130,110,'engine','Docker Engine','builds, pulls, runs','CD','#22d3ee'],
 ['cont',820,215,130,110,'cont','Docker Container','nodejs-app','CD','#22d3ee'],
@@ -118,7 +118,7 @@ function build(){
  let h='<defs>'+[{id:'ag',f:'#4b5b78'},{id:'ab',f:'#3b82f6'},{id:'ak',f:'#22c55e'}].map(mk).join('')+'</defs>';
  h+='<rect class="hostbox" x="310" y="160" width="660" height="290" rx="16"/><text class="hl" x="950" y="184" style="text-anchor:end">Local Ubuntu machine</text><text class="lbl" x="950" y="201" style="text-anchor:end">Jenkins and Docker Engine share this host</text>';
   h+=CN.map(c=>`<path class="cn" id="${c[0]}" d="${c[1]}"/><text class="cm" x="${c[2]}" y="${c[3]}" style="text-anchor:${c[5]||'middle'}">${c[4]}</text>`).join('');
- h+=NODES.map(([id,x,y,w,hh,ic,t,s,ch,col])=>{const b=id==='jenkins',sc=b?1.6:1.15,cx=x+w/2;return `<g class="node pending" id="n-${id}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${b?16:12}"/><g class="ic ${ic==='gh'?'gh':''}" transform="translate(${cx-12*sc},${y+(b?16:12)}) scale(${sc})">${IC[ic]}</g><text class="t" x="${cx}" y="${y+(b?84:63)}">${t}</text><text class="s" x="${cx}" y="${y+(b?104:80)}">${s}</text>${ch?`<text class="c" x="${cx}" y="${y+(b?124:98)}" fill="${col||'#9fb4da'}">${ch}</text>`:''}</g>`}).join('');
+ h+=NODES.map(([id,x,y,w,hh,ic,t,s,ch,col])=>{const b=id==='jenkins',sc=b?1.6:1.15,cx=x+w/2;return `<g class="node pending" id="n-${id}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${b?16:12}"/><g class="ic ${ic==='gh'?'gh':''}" transform="translate(${cx-12*sc},${y+(b?16:12)}) scale(${sc})">${IC[ic]}</g><text class="t" x="${cx}" y="${y+(b?84:63)}">${t}</text>${s.includes('|')?s.split('|').map((l,k)=>`<text class="s" x="${cx}" y="${y+77+k*12}">${l}</text>`).join(''):`<text class="s" x="${cx}" y="${y+(b?104:80)}">${s}</text>`}${ch?`<text class="c" x="${cx}" y="${y+(b?124:s.includes('|')?102:98)}" fill="${col||'#9fb4da'}">${ch}</text>`:''}</g>`}).join('');
  const files=['app.js','package.json','Dockerfile'].concat(HAS_JENKINSFILE?['Jenkinsfile']:[]);
  h+=`<g><rect class="pill" x="140" y="345" width="150" height="${28+files.length*15}" rx="8"/><text class="pt" x="152" y="363" fill="#9fb4da">main branch contains</text>${files.map((f,i)=>`<text class="cl" x="152" y="${381+i*15}">${f}</text>`).join('')}</g>`;
  h+='<g id="cred"><rect class="pill" x="340" y="362" width="200" height="24" rx="12"/><text class="pt" x="352" y="378">Credentials stored in Jenkins</text></g>';
@@ -145,8 +145,8 @@ setInterval(()=>{if(S.mode!=='running'||S.paused)return;S.vt+=25;$('#el').textCo
 
 const stages=[
 async()=>{L('[Pipeline] { (Checkout)','h');L('Started manually via Build Now (no webhook configured)');N('dev','active');await W(700);
- L('Latest commit is on GitHub: DevopsProject1, branch main');C('c1','on');await P('c1',1500,'git push');C('c1','done');N('dev','done');N('gh','active');await W(400);
- L('Running on Jenkins in /var/lib/jenkins/workspace/NodeJS-CICD');L('$ git fetch --tags --progress https://github.com/patilaryan96/DevopsProject1.git');
+ L('Latest commit is on GitHub: jenkins-docker-cicd-pipeline, branch main');C('c1','on');await P('c1',1500,'git push');C('c1','done');N('dev','done');N('gh','active');await W(400);
+ L('Running on Jenkins in /var/lib/jenkins/workspace/NodeJS-CICD');L('$ git fetch --tags --progress https://github.com/patilaryan96/jenkins-docker-cicd-pipeline.git');
  C('c2','on');N('jenkins','active');await P('c2',1700,'checkout main');C('c2','done');N('gh','done');
  L('Checking out revision 7c3e9a1 (refs/remotes/origin/main)');L('Workspace files: app.js, package.json, Dockerfile'+(HAS_JENKINSFILE?', Jenkinsfile':''));await W(600)},
 async()=>{L('[Pipeline] { (Build Docker Image)','h');L('$ docker build -t patilaryan96/nodejs-cicd:latest .');C('c5','on');N('engine','active');

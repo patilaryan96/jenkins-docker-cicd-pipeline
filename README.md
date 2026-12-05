@@ -244,7 +244,7 @@ Computer Engineering | Aspiring DevOps Engineer
 
 GitHub: https://github.com/patilaryan96
 
-Project Repository: https://github.com/patilaryan96/DevopsProject1
+Project Repository: GitHub: https://github.com/patilaryan96/jenkins-docker-cicd-pipeline
 
 ---
 
